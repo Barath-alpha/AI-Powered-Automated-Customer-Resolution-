@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white">My Profile</h1>
+        <p class="text-gray-400 mt-1">Manage your account settings and preferences.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Avatar & Summary Card -->
+        <div class="lg:col-span-1">
+            <div class="glass-card p-6 text-center">
+                <!-- Avatar -->
+                <div class="relative inline-block mb-4">
+                    <div id="avatar-display" class="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-3xl font-bold mx-auto shadow-lg">
+                        {{ current_user.name[0] | upper }}
+                    </div>
+                    <div class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-green-500 border-2 border-slate-900 flex items-center justify-center">
+                        <i class="fa-solid fa-check text-white text-xs"></i>
+                    </div>
+                </div>
+                <h2 class="text-xl font-bold text-white">{{ current_user.name }}</h2>
+                <p class="text-gray-400 text-sm mt-1">{{ current_user.email }}</p>
+                <span class="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-medium
+                    {% if current_user.role == 'admin' %}bg-purple-500/15 text-purple-400 border border-purple-500/20
+                    {% else %}bg-indigo-500/15 text-indigo-400 border border-indigo-500/20{% endif %}">
+                    <i class="fa-solid {% if current_user.role == 'admin' %}fa-shield{% else %}fa-user{% endif %}"></i>
+                    {{ current_user.role | capitalize }}
+                </span>
+
+                <hr class="border-white/10 my-5">
+
+                <dl class="text-left space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-gray-400">Phone</dt>
+                        <dd class="text-white">{{ current_user.phone or 'Not set' }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-gray-400">Language</dt>
+                        <dd class="text-white">{{ current_user.language | upper }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="text-gray-400">Member since</dt>
+                        <dd class="text-white">{{ current_user.created_at.strftime('%b %Y') }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="glass-card p-5 mt-5">
+                <h3 class="text-white font-semibold mb-4 text-sm">Quick Actions</h3>
+                <div class="space-y-2">
+                    {% if current_user.role == 'customer' %}
+                    <a href="{{ url_for('customer.dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors text-sm">
+                        <i class="fa-solid fa-gauge-high w-4 text-indigo-400"></i> My Dashboard
+                    </a>
+                    <a href="{{ url_for('customer.new_ticket') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors text-sm">
+                        <i class="fa-solid fa-plus w-4 text-green-400"></i> New Ticket
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors text-sm">
+                        <i class="fa-solid fa-gauge-high w-4 text-indigo-400"></i> Admin Dashboard
+                    </a>
+                    <a href="{{ url_for('tickets.manage') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors text-sm">
+                        <i class="fa-solid fa-ticket w-4 text-purple-400"></i> Manage Tickets
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('kb.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-gray-300 hover:text-white transition-colors text-sm">
+                        <i class="fa-solid fa-book-open w-4 text-amber-400"></i> Knowledge Base
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-colors text-sm">
+                        <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Personal Information -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-indigo-400"></i>
+                    Personal Information
+                </h3>
+                <form action="{{ url_for('profile.index') }}" method="POST" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                            <input type="text" id="name" name="name" value="{{ current_user.name }}" required
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                                placeholder="Your full name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+                            <input type="email" value="{{ current_user.email }}" disabled
+                                class="w-full bg-black/10 border border-white/5 rounded-lg px-4 py-3 text-gray-500 text-sm cursor-not-allowed">
+                            <p class="text-xs text-gray-500 mt-1">Email cannot be changed.</p>
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" value="{{ current_user.phone or '' }}"
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                                placeholder="+1 234 567 8900">
+                        </div>
+                        <div>
+                            <label for="language" class="block text-sm font-medium text-gray-300 mb-2">Language</label>
+                            <select id="language" name="language"
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="en" {% if current_user.language == 'en' %}selected{% endif %}>English</option>
+                                <option value="es" {% if current_user.language == 'es' %}selected{% endif %}>Spanish</option>
+                                <option value="fr" {% if current_user.language == 'fr' %}selected{% endif %}>French</option>
+                                <option value="de" {% if current_user.language == 'de' %}selected{% endif %}>German</option>
+                                <option value="hi" {% if current_user.language == 'hi' %}selected{% endif %}>Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="border-white/10">
+
+                    <!-- Preferences -->
+                    <h4 class="text-white font-medium flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-sliders text-purple-400"></i>
+                        Preferences
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="theme" class="block text-sm font-medium text-gray-300 mb-2">Theme</label>
+                            <select id="theme" name="theme"
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-3 text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <option value="dark" {% if prefs.get('theme', 'dark') == 'dark' %}selected{% endif %}>🌙 Dark Mode</option>
+                                <option value="light" {% if prefs.get('theme') == 'light' %}selected{% endif %}>☀️ Light Mode</option>
+                                <option value="system" {% if prefs.get('theme') == 'system' %}selected{% endif %}>💻 System Default</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-3 mt-6">
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="email_notifications" id="email_notifications"
+                                    {% if prefs.get('email_notifications', True) %}checked{% endif %}
+                                    class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-500"></div>
+                            </label>
+                            <div>
+                                <p class="text-sm text-gray-300">Email Notifications</p>
+                                <p class="text-xs text-gray-500">Get notified on ticket updates</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex justify-end">
+                        <button type="submit" id="save-profile-btn" class="btn-primary px-8 flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Security -->
+            <div class="glass-card p-6">
+                <h3 class="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-green-400"></i>
+                    Security
+                </h3>
+                <p class="text-gray-400 text-sm mb-5">Protect your account with a strong password.</p>
+                <div class="glass rounded-lg p-4 border border-amber-500/20 bg-amber-500/5 flex items-center gap-3">
+                    <i class="fa-solid fa-lock text-amber-400"></i>
+                    <div>
+                        <p class="text-amber-300 text-sm font-medium">Password Change</p>
+                        <p class="text-amber-200/60 text-xs">To change your password, please contact support or use the forgot password flow on login.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

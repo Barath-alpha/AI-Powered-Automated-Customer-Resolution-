@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-6 flex justify-between items-start">
+        <div>
+            <a href="{{ url_for('customer.dashboard') }}" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-2 text-sm mb-4">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+                {{ ticket.title }}
+                <span class="px-3 py-1 text-xs font-semibold rounded-full 
+                    {% if ticket.status == 'Open' %}bg-amber-100/20 text-amber-400
+                    {% elif ticket.status == 'Resolved' %}bg-green-100/20 text-green-400
+                    {% else %}bg-gray-100/20 text-gray-400{% endif %}">
+                    {{ ticket.status }}
+                </span>
+            </h1>
+            <p class="text-gray-400 mt-2 text-sm">Ticket #{{ ticket.id }} • Created on {{ ticket.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="glass-card p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-bold">
+                        {{ current_user.name[0] }}
+                    </div>
+                    <div>
+                        <h4 class="text-white font-medium">{{ current_user.name }}</h4>
+                        <p class="text-xs text-gray-400">Customer</p>
+                    </div>
+                </div>
+                <div class="prose prose-invert max-w-none text-gray-300">
+                    {{ ticket.description }}
+                </div>
+            </div>
+            
+            {% if ticket.sentiment == 'Negative' %}
+            <div class="glass-card p-6 border border-amber-500/30 bg-amber-500/5">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-bolt text-amber-400 mt-1"></i>
+                    <div>
+                        <h4 class="text-amber-400 font-medium">AI Priority Escalation</h4>
+                        <p class="text-sm text-amber-200/70 mt-1">Our AI detected high urgency in your request and has escalated this to our senior support team.</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Message Thread -->
+            <div class="space-y-4 mt-8">
+                <h3 class="text-lg font-medium text-white mb-4 border-b border-white/10 pb-2">Conversation History</h3>
+                
+                {% for message in ticket.messages %}
+                <div class="flex items-start gap-3 {% if message.is_ai %}flex-row-reverse{% endif %}">
+                    <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-white
+                        {% if message.is_ai %}bg-indigo-500{% else %}bg-gray-600{% endif %}">
+                        {% if message.is_ai %}<i class="fa-solid fa-robot"></i>{% else %}{{ current_user.name[0] }}{% endif %}
+                    </div>
+                    <div class="glass-card p-4 flex-1 {% if message.is_ai %}bg-indigo-900/20 border-indigo-500/30{% endif %}">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-medium text-sm {% if message.is_ai %}text-indigo-300{% else %}text-gray-300{% endif %}">
+                                {% if message.is_ai %}ResolveAI Agent{% else %}{{ current_user.name }}{% endif %}
+                            </span>
+                            <span class="text-xs text-gray-500">{{ message.created_at.strftime('%b %d, %I:%M %p') }}</span>
+                        </div>
+                        <p class="text-gray-300 text-sm">{{ message.content }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-center text-gray-500 text-sm italic py-4">No replies yet. An agent will be with you shortly.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="glass-card p-6">
+                <h3 class="text-white font-medium mb-4">Ticket Details</h3>
+                <dl class="space-y-3 text-sm">
+                    <div class="grid grid-cols-3 gap-2">
+                        <dt class="text-gray-400">Category:</dt>
+                        <dd class="text-white col-span-2">{{ ticket.category }}</dd>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <dt class="text-gray-400">Priority:</dt>
+                        <dd class="text-white col-span-2">
+                            <span class="{% if ticket.priority == 'High' %}text-red-400{% elif ticket.priority == 'Medium' %}text-blue-400{% else %}text-gray-400{% endif %}">
+                                {{ ticket.priority }}
+                            </span>
+                        </dd>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <dt class="text-gray-400">AI Confidence:</dt>
+                        <dd class="text-white col-span-2 flex items-center gap-2">
+                            <div class="w-full bg-gray-700 rounded-full h-1.5">
+                                {% set conf_pct = (ticket.ai_confidence * 100)|int %}
+                                <div class="bg-indigo-500 h-1.5 rounded-full stat-bar" data-width="{{ conf_pct }}"></div>
+                            </div>
+                            <span class="text-xs">{{ conf_pct }}%</span>
+                        </dd>
+                    </div>
+                </dl>
+            </div>
+            
+            <div class="glass-card p-6">
+                <h3 class="text-white font-medium mb-4">Add Reply</h3>
+                <form action="{{ url_for('customer.reply_ticket', ticket_id=ticket.id) }}" method="POST">
+                    <textarea name="content" rows="4" required class="w-full bg-black/20 border border-white/10 rounded-lg p-3 text-sm text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none mb-3" placeholder="Type your message..."></textarea>
+                    <button type="submit" class="w-full btn-primary py-2 text-sm">
+                        <i class="fa-solid fa-paper-plane mr-2"></i>Send Reply
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.stat-bar').forEach(function(el) {
+    el.style.width = (el.getAttribute('data-width') || '0') + '%';
+});
+</script>
+{% endblock %}

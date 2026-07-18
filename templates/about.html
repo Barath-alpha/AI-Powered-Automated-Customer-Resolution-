@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">About <span class="text-gradient">ResolveAI</span></h1>
+        <p class="text-xl text-gray-400 max-w-3xl mx-auto">We are on a mission to completely eliminate customer wait times through the power of artificial intelligence and workflow automation.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-20 max-w-6xl mx-auto">
+        <div class="space-y-6">
+            <h2 class="text-3xl font-bold text-white">The Future of Customer Support</h2>
+            <p class="text-gray-300 text-lg leading-relaxed">
+                Founded in 2026, ResolveAI was built by a team of ex-enterprise engineers who saw the inefficiencies in traditional customer support models. Human agents were spending hours on mundane tasks like categorizing tickets and answering the same basic questions over and over.
+            </p>
+            <p class="text-gray-300 text-lg leading-relaxed">
+                By integrating powerful sentiment analysis, intent classification, and seamless n8n webhook automation, we've created a platform that resolves up to 80% of tier-1 support tickets instantly, allowing your human agents to focus on complex, high-value problem solving.
+            </p>
+        </div>
+        <div class="relative">
+            <div class="absolute inset-0 bg-indigo-500/20 blur-3xl rounded-full"></div>
+            <div class="glass-card p-2 relative">
+                <div class="bg-gray-800 rounded-lg aspect-video flex items-center justify-center">
+                    <i class="fa-solid fa-chart-network text-6xl text-indigo-400 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto text-center">
+        <div class="glass-card p-8">
+            <div class="text-4xl font-bold text-indigo-400 mb-2">50M+</div>
+            <p class="text-gray-300">Tickets Resolved</p>
+        </div>
+        <div class="glass-card p-8">
+            <div class="text-4xl font-bold text-indigo-400 mb-2">10,000+</div>
+            <p class="text-gray-300">Enterprise Customers</p>
+        </div>
+        <div class="glass-card p-8">
+            <div class="text-4xl font-bold text-indigo-400 mb-2">99.99%</div>
+            <p class="text-gray-300">Uptime SLA</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

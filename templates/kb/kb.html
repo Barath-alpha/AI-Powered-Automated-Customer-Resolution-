@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- KB Hero -->
+<section class="relative py-20 overflow-hidden">
+    <div class="absolute top-0 left-1/3 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute bottom-0 right-1/3 w-72 h-72 bg-purple-600/15 rounded-full blur-3xl animate-float" style="animation-delay:2s"></div>
+    
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6">
+            <i class="fa-solid fa-book-open text-indigo-400 text-sm"></i>
+            <span class="text-sm font-medium">Knowledge Base</span>
+        </div>
+        <h1 class="text-5xl font-extrabold mb-6">
+            How can we <span class="text-gradient">help you?</span>
+        </h1>
+        <p class="text-gray-400 text-lg mb-10">Browse our library of articles or search for specific topics.</p>
+
+        <!-- Search Bar -->
+        <form method="GET" action="{{ url_for('kb.index') }}" class="relative max-w-2xl mx-auto">
+            <i class="fa-solid fa-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input 
+                type="text" 
+                name="q" 
+                value="{{ query }}"
+                placeholder="Search articles, e.g. billing, password reset..." 
+                id="kb-search-input"
+                class="w-full bg-white/5 border border-white/15 rounded-full py-4 pl-12 pr-32 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base transition-all"
+            >
+            <button type="submit" id="kb-search-btn" class="absolute right-2 top-1/2 -translate-y-1/2 btn-primary px-6 py-2 text-sm rounded-full">
+                Search
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Category Filters -->
+<section class="pb-4 relative z-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap gap-3 justify-center mb-8">
+            <button onclick="filterCategory('all')" id="cat-all" class="cat-filter-btn active-cat px-5 py-2 rounded-full text-sm font-medium transition-all border border-indigo-500/50 bg-indigo-500/20 text-indigo-300">
+                All Topics
+            </button>
+            <button onclick="filterCategory('Billing')" id="cat-Billing" class="cat-filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all border border-white/10 hover:border-indigo-500/40 hover:bg-indigo-500/10 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-credit-card mr-1"></i> Billing
+            </button>
+            <button onclick="filterCategory('Technical')" id="cat-Technical" class="cat-filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all border border-white/10 hover:border-indigo-500/40 hover:bg-indigo-500/10 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-gear mr-1"></i> Technical
+            </button>
+            <button onclick="filterCategory('Account')" id="cat-Account" class="cat-filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all border border-white/10 hover:border-indigo-500/40 hover:bg-indigo-500/10 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-user mr-1"></i> Account
+            </button>
+            <button onclick="filterCategory('Other')" id="cat-Other" class="cat-filter-btn px-5 py-2 rounded-full text-sm font-medium transition-all border border-white/10 hover:border-indigo-500/40 hover:bg-indigo-500/10 text-gray-400 hover:text-white">
+                <i class="fa-solid fa-circle-question mr-1"></i> Other
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Articles Grid -->
+<section class="pb-20 relative z-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {% if query %}
+        <p class="text-gray-400 mb-6 text-sm">
+            Showing <span class="text-white font-semibold">{{ articles|length }}</span> result(s) for 
+            "<span class="text-indigo-400">{{ query }}</span>"
+        </p>
+        {% endif %}
+
+        {% if articles %}
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for article in articles %}
+            <a href="{{ url_for('kb.view_article', article_id=article.id) }}" 
+               id="kb-article-{{ article.id }}"
+               class="kb-article-card glass-card p-6 block group hover:no-underline"
+               data-category="{{ article.category }}">
+                
+                <!-- Category Badge -->
+                <div class="flex items-center justify-between mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium
+                        {% if article.category == 'Billing' %}bg-amber-500/15 text-amber-400 border border-amber-500/20
+                        {% elif article.category == 'Technical' %}bg-blue-500/15 text-blue-400 border border-blue-500/20
+                        {% elif article.category == 'Account' %}bg-purple-500/15 text-purple-400 border border-purple-500/20
+                        {% else %}bg-gray-500/15 text-gray-400 border border-gray-500/20{% endif %}">
+                        {% if article.category == 'Billing' %}<i class="fa-solid fa-credit-card"></i>
+                        {% elif article.category == 'Technical' %}<i class="fa-solid fa-gear"></i>
+                        {% elif article.category == 'Account' %}<i class="fa-solid fa-user"></i>
+                        {% else %}<i class="fa-solid fa-circle-question"></i>{% endif %}
+                        {{ article.category }}
+                    </span>
+                    <div class="flex items-center gap-3 text-xs text-gray-500">
+                        <span><i class="fa-solid fa-eye mr-1"></i>{{ article.views }}</span>
+                        <span><i class="fa-solid fa-thumbs-up mr-1"></i>{{ article.helpful_votes }}</span>
+                    </div>
+                </div>
+
+                <h3 class="text-white font-semibold text-base mb-3 group-hover:text-indigo-300 transition-colors line-clamp-2">
+                    {{ article.title }}
+                </h3>
+                <p class="text-gray-400 text-sm line-clamp-3 leading-relaxed">
+                    {{ article.content[:180] }}{% if article.content|length > 180 %}...{% endif %}
+                </p>
+
+                <div class="mt-5 flex items-center text-indigo-400 text-sm font-medium group-hover:gap-3 gap-2 transition-all">
+                    Read article <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover:translate-x-1"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-20">
+            <div class="w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-magnifying-glass text-3xl text-indigo-400"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">No articles found</h3>
+            <p class="text-gray-400 mb-8">Try a different search term or browse all categories.</p>
+            <a href="{{ url_for('kb.index') }}" class="btn-primary">Browse All Articles</a>
+        </div>
+        {% endif %}
+
+        <!-- CTA: Open ticket -->
+        <div class="mt-16 glass-card p-10 text-center border border-indigo-500/20">
+            <i class="fa-solid fa-robot text-4xl text-indigo-400 mb-4"></i>
+            <h3 class="text-2xl font-bold text-white mb-3">Didn't find what you need?</h3>
+            <p class="text-gray-400 mb-6">Our AI agent can help you immediately, or open a ticket for a human agent.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('customer.new_ticket') }}" class="btn-primary">
+                    <i class="fa-solid fa-plus mr-2"></i> Open a Ticket
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn-primary">
+                    <i class="fa-solid fa-sign-in-alt mr-2"></i> Sign In to Get Help
+                </a>
+                {% endif %}
+                <button id="open-chat-btn" onclick="document.getElementById('chatbot-toggle').click()" class="glass px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors">
+                    <i class="fa-solid fa-message mr-2"></i> Chat with AI
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterCategory(cat) {
+    // Update button styles
+    document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        btn.classList.remove('active-cat', 'border-indigo-500/50', 'bg-indigo-500/20', 'text-indigo-300');
+        btn.classList.add('border-white/10', 'text-gray-400');
+    });
+    const activeBtn = document.getElementById('cat-' + cat);
+    if (activeBtn) {
+        activeBtn.classList.add('active-cat', 'border-indigo-500/50', 'bg-indigo-500/20', 'text-indigo-300');
+        activeBtn.classList.remove('border-white/10', 'text-gray-400');
+    }
+
+    // Filter articles
+    document.querySelectorAll('.kb-article-card').forEach(card => {
+        if (cat === 'all' || card.dataset.category === cat) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <a href="{{ url_for('customer.dashboard') }}" class="text-indigo-400 hover:text-indigo-300 flex items-center gap-2 text-sm mb-4">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <h1 class="text-3xl font-bold text-white">Submit a Support Ticket</h1>
+        <p class="text-gray-400 mt-1">Our AI agent will review your request and route it appropriately.</p>
+    </div>
+
+    <div class="glass-card p-8">
+        <form action="{{ url_for('customer.new_ticket') }}" method="POST" class="space-y-6">
+            <div>
+                <label for="subject" class="block text-sm font-medium text-gray-300 mb-2">Subject</label>
+                <input type="text" id="subject" name="subject" required class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-600 bg-gray-800/50 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Brief description of the issue">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="category" class="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                    <select id="category" name="category" class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-600 bg-gray-800/50 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        <option value="Billing">Billing & Payments</option>
+                        <option value="Technical">Technical Support</option>
+                        <option value="Account">Account Management</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="priority" class="block text-sm font-medium text-gray-300 mb-2">Priority</label>
+                    <select id="priority" name="priority" class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-600 bg-gray-800/50 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                        <option value="Low">Low - Not urgent</option>
+                        <option value="Medium" selected>Medium - Normal issue</option>
+                        <option value="High">High - Blocking my work</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-300 mb-2">Detailed Description</label>
+                <textarea id="description" name="description" rows="5" required class="appearance-none rounded-lg relative block w-full px-4 py-3 border border-gray-600 bg-gray-800/50 text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="Please provide as much detail as possible so our AI can assist you better..."></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-white/10 flex justify-end">
+                <button type="submit" class="btn-primary px-8 flex items-center gap-2">
+                    Submit Request <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
